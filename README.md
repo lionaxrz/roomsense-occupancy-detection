@@ -9,7 +9,7 @@ Proyek Ujian Akhir Semester (UAS) Final Project Machine Learning (**Kelompok 7 â
  4. Onesimus Zebua (250210099)
  5 Arya Satya Lie (250210072)
  
-- **Tautan Aplikasi Online (Streamlit Cloud):** `[]`
+- **Tautan Aplikasi Online (Streamlit Cloud):** `[https://roomsense-nagoya7.streamlit.app/]`
 - **Tautan Repository GitHub:** `[]`
 
 ## Deskripsi Proyek
