@@ -7,10 +7,10 @@ Proyek Ujian Akhir Semester (UAS) Final Project Machine Learning (**Kelompok 7 â
  2. Ihsan Riyanda Julio (250210056)
  3. Andi (250210009)
  4. Onesimus Zebua (250210099)
- 5 Arya Satya Lie (250210072)
+ 5. Arya Satya Lie (250210072)
  
 - **Tautan Aplikasi Online (Streamlit Cloud):** `[https://roomsense-nagoya7.streamlit.app/]`
-- **Tautan Repository GitHub:** `[]`
+- **Tautan Repository GitHub:** `[https://github.com/lionaxrz/roomsense-occupancy-detection]`
 
 ## Deskripsi Proyek
 ROOMSENSE adalah aplikasi web berbasis Streamlit untuk **klasifikasi biner** kehadiran penghuni ruangan tanpa kamera menggunakan lima pembacaan sensor lingkungan.
