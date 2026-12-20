@@ -90,6 +90,17 @@ BATAS_FISIKA_SENSOR: dict[str, tuple[float, float]] = {
 }
 
 
+def format_ribuan_id(angka: int | float) -> str:
+    """Memformat bilangan bulat memakai titik sebagai pemisah ribuan (gaya Indonesia)."""
+    return f"{int(round(angka)):,}".replace(",", ".")
+
+
+def format_desimal_id(angka: float, desimal: int = 2) -> str:
+    """Memformat angka desimal dengan pemisah ribuan titik dan desimal koma."""
+    teks = f"{float(angka):,.{desimal}f}"
+    return teks.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
 def hitung_rasio_kelembapan(suhu_c: float, kelembapan: float) -> float:
     """Menghitung rasio kelembapan udara (kg/kg) dengan persamaan Buck (1981)."""
     tekanan_uap_jenuh = 6.1121 * np.exp(
@@ -157,11 +168,12 @@ def validasi_masukan_sensor(
         if fitur in rentang_latih:
             min_latih, maks_latih = rentang_latih[fitur]
             if angka < min_latih or angka > maks_latih:
-                fmt = info["fmt"]
+                desimal = 6 if fitur == "HumidityRatio" else (1 if fitur in ("Light", "CO2") else 2)
                 daftar_peringatan.append(
-                    f"**{fitur}** ({fmt.format(angka)} {satuan}) berada di luar rentang data latih "
-                    f"({fmt.format(min_latih)}–{fmt.format(maks_latih)} {satuan}); "
-                    "hasil prediksi merupakan ekstrapolasi."
+                    f"**{fitur}** ({format_desimal_id(angka, desimal)} {satuan}) berada di luar rentang data latih "
+                    f"({format_desimal_id(min_latih, desimal)}–{format_desimal_id(maks_latih, desimal)} {satuan}). "
+                    "Random Forest tidak dapat mengekstrapolasi nilai di luar rentang yang dipelajari, "
+                    "sehingga tingkat keyakinan/akurasi prediksi dapat menurun."
                 )
 
         nilai_bersih[fitur] = angka

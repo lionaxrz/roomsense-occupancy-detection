@@ -1,7 +1,8 @@
 """Modul grafik Altair bertema editorial gelap untuk aplikasi ROOMSENSE.
 
 Seluruh fungsi menghasilkan visualisasi interaktif berbahasa Indonesia
-dengan judul, label sumbu, satuan, dan legenda yang konsisten.
+dengan judul, label sumbu, satuan, auto-scale sumbu Y dinamis, serta
+legenda yang tidak saling menimpa grafik.
 """
 
 from __future__ import annotations
@@ -20,12 +21,31 @@ WARNA_TERISI = "#7EB693"
 WARNA_KOSONG = "#C48272"
 
 
+def _hitung_domain_dinamis(seri: pd.Series, padding_rasio: float = 0.08) -> tuple[float, float]:
+    """Menghitung rentang sumbu Y dinamis (auto-scale) mengikuti nilai aktual data."""
+    nilai_min = float(seri.min())
+    nilai_maks = float(seri.max())
+    rentang = nilai_maks - nilai_min
+
+    if rentang <= 0:
+        margin = max(abs(nilai_min) * 0.05, 0.5)
+    else:
+        margin = rentang * padding_rasio
+
+    batas_bawah = nilai_min - margin
+    # Untuk besaran non-negatif (misal cahaya Lux), jangan turun di bawah 0
+    if nilai_min >= 0 and batas_bawah < 0:
+        batas_bawah = 0.0
+
+    return batas_bawah, nilai_maks + margin
+
+
 def terapkan_tema_grafik(grafik: alt.Chart) -> alt.Chart:
     """Mengatur warna latar, sumbu, grid, legenda, dan tipografi grafik."""
     return (
         grafik.configure(
             background=WARNA_LATAR,
-            padding={"left": 14, "right": 14, "top": 14, "bottom": 12},
+            padding={"left": 14, "right": 14, "top": 14, "bottom": 16},
         )
         .configure_view(
             stroke="rgba(198, 167, 123, 0.22)",
@@ -48,6 +68,7 @@ def terapkan_tema_grafik(grafik: alt.Chart) -> alt.Chart:
             titleFont="Cinzel",
             labelFont="Inter",
             orient="top",
+            direction="horizontal",
         )
         .configure_title(
             color=WARNA_TEKS,
@@ -63,29 +84,29 @@ def grafik_dinamika_sensor(
     fitur: str,
     satuan: str,
 ) -> alt.Chart:
-    """Menampilkan perubahan nilai sensor terhadap waktu pengukuran."""
+    """Menampilkan perubahan nilai sensor terhadap waktu dengan auto-scale sumbu Y."""
     # Kurangi kepadatan titik agar grafik tetap ringan dan mudah dibaca di browser
     langkah = max(1, len(df) // 650)
     data_sampel = df.iloc[::langkah].copy()
 
+    # Gunakan auto-scale ketat agar fluktuasi kecil (mis. suhu 19–23 °C) terlihat jelas
+    y_min, y_maks = _hitung_domain_dinamis(data_sampel[fitur], padding_rasio=0.08)
+    format_y = ".4f" if fitur == "HumidityRatio" else (".1f" if fitur == "Temperature" else ".0f")
+
     dasar = alt.Chart(data_sampel).encode(
-        x=alt.X("date:T", title="Waktu Pengukuran"),
-        y=alt.Y(
-            f"{fitur}:Q",
-            title=f"{fitur} ({satuan})",
-            scale=alt.Scale(zero=False),
-        ),
+        x=alt.X("date:T", title="Waktu Pencatatan Dataset"),
         tooltip=[
             alt.Tooltip("date:T", title="Waktu", format="%Y-%m-%d %H:%M"),
             alt.Tooltip(
                 f"{fitur}:Q",
                 title=f"{fitur} ({satuan})",
-                format=".4f" if fitur == "HumidityRatio" else ".2f",
+                format=".5f" if fitur == "HumidityRatio" else ".2f",
             ),
             alt.Tooltip("Status_ID:N", title="Status Aktual"),
         ],
     )
 
+    # Pasang y2 pada batas bawah dinamis agar area tidak menarik sumbu Y ke angka 0
     area = dasar.mark_area(
         line={"color": WARNA_EMAS, "strokeWidth": 1.8},
         color=alt.Gradient(
@@ -99,22 +120,34 @@ def grafik_dinamika_sensor(
             y1=0,
             y2=1,
         ),
+    ).encode(
+        y=alt.Y(
+            f"{fitur}:Q",
+            title=f"{fitur} ({satuan})",
+            scale=alt.Scale(domain=[y_min, y_maks], nice=False, clamp=True),
+            axis=alt.Axis(format=format_y),
+        ),
+        y2=alt.datum(y_min),
     )
 
-    titik = dasar.mark_circle(size=18, opacity=0.65).encode(
+    titik = dasar.mark_circle(size=20, opacity=0.72).encode(
+        y=alt.Y(
+            f"{fitur}:Q",
+            scale=alt.Scale(domain=[y_min, y_maks], nice=False, clamp=True),
+        ),
         color=alt.Color(
             "Status_ID:N",
             scale=alt.Scale(
                 domain=["Tidak terisi", "Terisi"],
                 range=[WARNA_KOSONG, WARNA_TERISI],
             ),
-            legend=alt.Legend(title="Status Aktual"),
-        )
+            legend=alt.Legend(title="Status Aktual", orient="top", direction="horizontal"),
+        ),
     )
 
     grafik = (area + titik).properties(
-        height=250,
-        title=f"Dinamika {fitur} ({satuan}) terhadap Waktu",
+        height=275,
+        title=f"Dinamika {fitur} ({satuan}) terhadap Waktu (Auto-Scale)",
     )
     return terapkan_tema_grafik(grafik)
 
@@ -145,7 +178,7 @@ def grafik_perbandingan_status(data_bagi: pd.DataFrame) -> alt.Chart:
                     domain=["Tidak terisi (0)", "Terisi (1)"],
                     range=[WARNA_KOSONG, WARNA_TERISI],
                 ),
-                legend=alt.Legend(title="Status Ruangan"),
+                legend=alt.Legend(title="Status Ruangan", orient="top", direction="horizontal"),
             ),
             tooltip=[
                 alt.Tooltip("Berkas:N", title="Dataset"),
@@ -178,7 +211,7 @@ def grafik_hubungan_cahaya_co2(data_latih: pd.DataFrame) -> alt.Chart:
                     domain=["Tidak terisi", "Terisi"],
                     range=[WARNA_KOSONG, WARNA_TERISI],
                 ),
-                legend=alt.Legend(title="Status Ruangan"),
+                legend=alt.Legend(title="Status Ruangan", orient="top", direction="horizontal"),
             ),
             tooltip=[
                 alt.Tooltip("Light:Q", title="Cahaya (Lux)", format=".1f"),
@@ -229,7 +262,10 @@ def grafik_sebaran_sensor(
     fitur: str,
     satuan: str,
 ) -> alt.Chart:
-    """Menampilkan box plot distribusi nilai sensor untuk tiap status ruangan."""
+    """Menampilkan box plot distribusi nilai sensor dengan auto-scale sumbu Y."""
+    y_min, y_maks = _hitung_domain_dinamis(data_latih[fitur], padding_rasio=0.06)
+    format_y = ".4f" if fitur == "HumidityRatio" else (".1f" if fitur == "Temperature" else ".0f")
+
     grafik = (
         alt.Chart(data_latih)
         .mark_boxplot(extent="min-max", size=44)
@@ -238,7 +274,8 @@ def grafik_sebaran_sensor(
             y=alt.Y(
                 f"{fitur}:Q",
                 title=f"{fitur} ({satuan})",
-                scale=alt.Scale(zero=False),
+                scale=alt.Scale(domain=[y_min, y_maks], nice=False, clamp=True),
+                axis=alt.Axis(format=format_y),
             ),
             color=alt.Color(
                 "Status_ID:N",
@@ -250,8 +287,8 @@ def grafik_sebaran_sensor(
             ),
         )
         .properties(
-            height=280,
-            title=f"Sebaran Nilai {fitur} per Status Ruangan (Data Latih)",
+            height=290,
+            title=f"Sebaran Nilai {fitur} per Status Ruangan (Data Latih · Auto-Scale)",
         )
     )
     return terapkan_tema_grafik(grafik)
@@ -261,19 +298,19 @@ def grafik_proporsi_prediksi(
     jumlah_terisi: int,
     jumlah_kosong: int,
 ) -> alt.Chart:
-    """Menampilkan diagram donat proporsi kelas pada keseluruhan observasi."""
+    """Menampilkan diagram donat proporsi kelas dengan legenda di bawah agar tidak menimpa."""
     data_jumlah = pd.DataFrame(
         [
-            {"Status": "Terisi", "Jumlah": jumlah_terisi},
-            {"Status": "Tidak terisi", "Jumlah": jumlah_kosong},
+            {"Status": "Terisi (1)", "Jumlah": jumlah_terisi},
+            {"Status": "Tidak terisi (0)", "Jumlah": jumlah_kosong},
         ]
     )
 
     grafik = (
         alt.Chart(data_jumlah)
         .mark_arc(
-            innerRadius=56,
-            outerRadius=95,
+            innerRadius=52,
+            outerRadius=86,
             stroke="#101D30",
             strokeWidth=2,
         )
@@ -282,10 +319,17 @@ def grafik_proporsi_prediksi(
             color=alt.Color(
                 "Status:N",
                 scale=alt.Scale(
-                    domain=["Tidak terisi", "Terisi"],
+                    domain=["Tidak terisi (0)", "Terisi (1)"],
                     range=[WARNA_KOSONG, WARNA_TERISI],
                 ),
-                legend=alt.Legend(title="Status Ruangan"),
+                legend=alt.Legend(
+                    title="Status Ruangan",
+                    orient="bottom",
+                    direction="horizontal",
+                    titleAnchor="middle",
+                    columns=2,
+                    offset=14,
+                ),
             ),
             tooltip=[
                 alt.Tooltip("Status:N", title="Status"),
@@ -293,7 +337,7 @@ def grafik_proporsi_prediksi(
             ],
         )
         .properties(
-            height=250,
+            height=300,
             title="Proporsi Total Status Ruangan (20.560 Observasi)",
         )
     )

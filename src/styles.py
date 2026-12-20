@@ -136,9 +136,14 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
             font-variant-numeric: tabular-nums;
         }}
 
-        /* Kartu ringkasan informasi */
+        /* Kartu ringkasan informasi (tinggi seragam) */
         .rs-folio-card {{
             position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
             background: linear-gradient(155deg, rgba(24, 42, 67, 0.92) 0%, rgba(16, 29, 48, 0.96) 100%);
             border: 1px solid rgba(198, 167, 123, 0.30);
             border-radius: 10px;
@@ -147,6 +152,64 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
                 inset 0 1px 0 rgba(229, 217, 197, 0.08),
                 0 12px 32px rgba(5, 10, 18, 0.42);
             transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+        }}
+        /* Grid responsif agar kartu otomatis turun baris di tablet & HP tanpa saling tindih */
+        .rs-grid-4 {{
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+            align-items: stretch;
+        }}
+        .rs-grid-5 {{
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.85rem;
+            align-items: stretch;
+        }}
+        .rs-grid-3 {{
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
+            align-items: stretch;
+        }}
+        /* Pastikan kolom bawaan Streamlit juga sejajar tinggi dan responsif di layar tablet */
+        div[data-testid="stHorizontalBlock"] {{
+            align-items: stretch !important;
+        }}
+        div[data-testid="stColumn"] > div {{
+            height: 100%;
+        }}
+        @media (max-width: 1200px) {{
+            .rs-grid-4 {{
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }}
+            .rs-grid-5 {{
+                grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            }}
+            .rs-grid-3 {{
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }}
+        }}
+        @media (max-width: 992px) {{
+            div[data-testid="stHorizontalBlock"] {{
+                flex-wrap: wrap !important;
+                gap: 0.9rem !important;
+            }}
+            div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
+                flex: 1 1 calc(50% - 0.9rem) !important;
+                min-width: min(260px, 100%) !important;
+            }}
+        }}
+        @media (max-width: 640px) {{
+            .rs-grid-4,
+            .rs-grid-5,
+            .rs-grid-3 {{
+                grid-template-columns: 1fr;
+            }}
+            div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
+                flex: 1 1 100% !important;
+                min-width: 100% !important;
+            }}
         }}
         .rs-folio-card:hover {{
             border-color: rgba(198, 167, 123, 0.55);
@@ -268,6 +331,23 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
         div.stButton > button[kind="secondary"]:hover {{
             background: rgba(198, 167, 123, 0.18) !important;
             border-color: #C6A77B !important;
+        }}
+
+        /* Tombol peringatan merah untuk aksi hapus permanen */
+        .st-key-btn_hapus_riwayat button {{
+            background: rgba(158, 52, 52, 0.85) !important;
+            color: #FDECEC !important;
+            border: 1px solid rgba(235, 130, 130, 0.65) !important;
+            font-family: 'Cinzel', serif !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.08em !important;
+            border-radius: 6px !important;
+            transition: all 0.25s ease !important;
+        }}
+        .st-key-btn_hapus_riwayat button:hover {{
+            background: rgba(192, 57, 57, 0.96) !important;
+            border-color: #FFB3B3 !important;
+            box-shadow: 0 6px 20px rgba(192, 57, 57, 0.35) !important;
         }}
 
         /* Kotak input dan tabel data */
