@@ -16,10 +16,23 @@ from src.ml_engine import (
     FITUR_SENSOR,
     INFORMASI_SENSOR,
     ambil_ringkasan_dataset,
+    format_desimal_id,
+    format_ribuan_id,
     muat_dataset,
     muat_model,
 )
 from src.styles import tampilkan_header_halaman, tampilkan_pemisah_dekoratif
+
+
+def _format_metrik_aman(nilai: object, desimal: int = 4) -> str:
+    """Memformat metrik angka Indonesia dan mencegah tampilan NaN pada tabel."""
+    try:
+        angka = float(nilai)
+    except (TypeError, ValueError):
+        return "-"
+    if pd.isna(angka):
+        return "-"
+    return format_desimal_id(angka, desimal)
 
 
 def tampilkan_analisis() -> None:
@@ -38,8 +51,8 @@ def tampilkan_analisis() -> None:
     total_terisi = int(df_split["Terisi (1)"].sum())
     total_kosong = int(df_split["Tidak terisi (0)"].sum())
 
-    # Bagian 1: Distribusi kelas per berkas dataset
-    kolom_kiri, kolom_kanan = st.columns([1.35, 1.0], gap="large")
+    # Bagian 1: Distribusi kelas per berkas dataset (legenda donat di bawah)
+    kolom_kiri, kolom_kanan = st.columns([1.3, 1.0], gap="large")
     with kolom_kiri:
         st.altair_chart(grafik_perbandingan_status(df_split), width="stretch")
     with kolom_kanan:
@@ -68,7 +81,7 @@ def tampilkan_analisis() -> None:
         )
 
     pilihan_fitur = st.selectbox(
-        "Pilih fitur sensor untuk melihat sebaran per kelas (Box Plot Data Latih)",
+        "Pilih fitur sensor untuk melihat sebaran per kelas (Box Plot Data Latih · Auto-Scale)",
         options=FITUR_SENSOR,
         index=2,
     )
@@ -79,28 +92,31 @@ def tampilkan_analisis() -> None:
 
     tampilkan_pemisah_dekoratif("✦")
 
-    # Bagian 3: Perbandingan validasi silang 3 algoritma (jika tersimpan di paket model)
+    # Bagian 3: Perbandingan validasi silang 3 algoritma (bebas NaN via np.nanmean)
     if "cv_comparison" in paket_model:
         st.markdown("#### Perbandingan 3 Algoritma (TimeSeriesSplit 5-Fold pada Data Latih)")
         df_cv = pd.DataFrame(paket_model["cv_comparison"]).copy()
         for kol in ["F1_Rerata", "F1_SD", "Recall_Rerata", "Precision_Rerata", "Accuracy_Rerata", "ROC_AUC_Rerata"]:
             if kol in df_cv.columns:
-                df_cv[kol] = df_cv[kol].map(lambda v: f"{v:.4f}")
+                df_cv[kol] = df_cv[kol].map(_format_metrik_aman)
         st.dataframe(df_cv, width="stretch", hide_index=True)
 
         if "cv_final" in paket_model:
             cv_f = paket_model["cv_final"]
+            fold_valid = [v for v in cv_f["F1_Tiap_Fold"] if v > 0]
+            rerata_4fold = sum(fold_valid) / max(1, len(fold_valid))
             st.markdown(
                 f"""
                 <div class="rs-parchment-note" style="margin-top:0.6rem; font-size:0.88rem;">
                     <strong>Random Forest Setelah Optimasi Terkunci</strong>
                     (<code>n_estimators=300</code>, <code>max_depth=5</code>, <code>min_samples_leaf=5</code>):
-                    F1 Validasi Silang = <strong>{cv_f['F1_Rerata']:.4f} ± {cv_f['F1_SD']:.4f}</strong> |
+                    F1 Validasi Silang = <strong>{format_desimal_id(cv_f['F1_Rerata'], 4)} ± {format_desimal_id(cv_f['F1_SD'], 4)}</strong> |
                     Skor F1 tiap fold: <code>{cv_f['F1_Tiap_Fold']}</code>.<br/>
-                    <em>Catatan:</em> Pada <code>TimeSeriesSplit(n_splits=5)</code>, salah satu fold jatuh pada
-                    rentang waktu tanpa observasi kelas <code>Terisi (1)</code> (ruangan kosong terus-menerus),
-                    sehingga skor F1 pada fold tersebut bernilai <code>0.0</code>. Pada 4 fold yang mengandung
-                    kedua kelas, rerata F1 mencapai <strong>{sum(v for v in cv_f['F1_Tiap_Fold'] if v > 0) / max(1, sum(1 for v in cv_f['F1_Tiap_Fold'] if v > 0)):.4f}</strong>.
+                    <em>Catatan Fold 3 &amp; ROC-AUC:</em> Pada <code>TimeSeriesSplit(n_splits=5)</code>, Fold 3 jatuh pada
+                    akhir pekan (7–8 Feb 2015) yang berisi 100% ruangan kosong (<code>0</code>), sehingga F1 bernilai
+                    <code>0,0</code> dan ROC-AUC tidak terdefinisi pada fold tersebut. Nilai <code>ROC_AUC_Rerata</code>
+                    dihitung menggunakan <code>np.nanmean</code> dari <strong>4 fold valid</strong> yang memiliki kedua kelas.
+                    Pada 4 fold tersebut, rerata F1 model final mencapai <strong>{format_desimal_id(rerata_4fold, 4)}</strong>.
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -112,8 +128,21 @@ def tampilkan_analisis() -> None:
     st.markdown("#### Evaluasi Model Final pada Tiap Berkas (Kelas Positif: 1 / Terisi)")
     df_eval_tampil = ringkasan["eval_table"].copy()
     for kol in ["Accuracy", "Precision", "Recall", "F1", "ROC-AUC", "PR-AP"]:
-        df_eval_tampil[kol] = df_eval_tampil[kol].map(lambda v: f"{v:.4f}")
+        df_eval_tampil[kol] = df_eval_tampil[kol].map(_format_metrik_aman)
     st.dataframe(df_eval_tampil, width="stretch", hide_index=True)
+
+    st.markdown(
+        """
+        <div class="rs-parchment-note" style="margin:0.6rem 0 1rem 0; font-size:0.87rem;">
+            <strong>Panduan Membaca Metrik Evaluasi:</strong><br/>
+            • <strong>Precision:</strong> Seberapa akurat alarm <em>Terisi (1)</em>. Precision rendah berarti banyak salah alarm (ruangan kosong tetapi lampu/AC menyala).<br/>
+            • <strong>Recall:</strong> Seberapa banyak ruangan yang benar-benar terisi berhasil terdeteksi. Recall rendah berarti ada penghuni yang terlewat (lampu/AC berisiko mati).<br/>
+            • <strong>F1-Score:</strong> Rata-rata harmonik Precision dan Recall sebagai metrik utama keseimbangan kedua kesalahan.<br/>
+            • <strong>PR-AP (Precision–Recall Average Precision):</strong> Mengukur ketepatan deteksi kelas minoritas <strong>Terisi (1)</strong> tanpa terkecoh oleh dominasi data ruang kosong (<code>0</code>) pada dataset.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     kamus_cm = ringkasan["confusion_matrices"]
     cm1, cm2 = st.columns(2, gap="medium")
@@ -142,9 +171,9 @@ def tampilkan_analisis() -> None:
     tampilkan_pemisah_dekoratif("✦")
     st.markdown("#### Analisis Contoh Kesalahan Nyata pada Test 2")
     st.caption(
-        f"Total kesalahan prediksi pada Test 2: {len(df_salah)} dari {len(df_uji2):,} baris "
-        f"({len(df_salah) / len(df_uji2) * 100:.2f}%). Ditampilkan hingga 6 contoh nyata "
-        "(False Positive & False Negative)."
+        f"Total kesalahan prediksi pada Test 2: {format_ribuan_id(len(df_salah))} dari "
+        f"{format_ribuan_id(len(df_uji2))} baris ({format_desimal_id(len(df_salah) / len(df_uji2) * 100, 2)}%). "
+        "Ditampilkan hingga 6 contoh nyata (False Positive & False Negative)."
     )
 
     sampel_fp = df_salah[(df_salah["Occupancy"] == 0) & (df_salah["Prediksi"] == 1)].head(3)
@@ -169,10 +198,10 @@ def tampilkan_analisis() -> None:
                     "Waktu (Test 2)": row["date"].strftime("%Y-%m-%d %H:%M"),
                     "Aktual": "Tidak terisi (0)" if row["Occupancy"] == 0 else "Terisi (1)",
                     "Prediksi": "Tidak terisi (0)" if row["Prediksi"] == 0 else "Terisi (1)",
-                    "Prob. Terisi (%)": round(float(row["Prob_Terisi"]) * 100, 2),
-                    "Light (Lux)": round(float(row["Light"]), 1),
-                    "CO2 (ppm)": round(float(row["CO2"]), 1),
-                    "Temp (°C)": round(float(row["Temperature"]), 2),
+                    "Prob. Terisi (%)": format_desimal_id(float(row["Prob_Terisi"]) * 100, 2),
+                    "Light (Lux)": format_desimal_id(float(row["Light"]), 1),
+                    "CO2 (ppm)": format_desimal_id(float(row["CO2"]), 1),
+                    "Temp (°C)": format_desimal_id(float(row["Temperature"]), 2),
                     "Jenis Kesalahan": jenis,
                     "Dampak": dampak,
                 }
@@ -191,9 +220,9 @@ def tampilkan_analisis() -> None:
         st.markdown(
             f"""
             <div class="rs-parchment-note">
-                Pada sesi ini telah dijalankan <strong>{len(df_r)}</strong> prediksi interaktif:
-                <strong>{r_terisi} Terisi</strong> dan <strong>{r_kosong} Tidak terisi</strong>,
-                dengan rata-rata probabilitas terisi <strong>{rerata_prob:.2f}%</strong>.
+                Pada sesi ini telah dijalankan <strong>{format_ribuan_id(len(df_r))}</strong> prediksi interaktif:
+                <strong>{format_ribuan_id(r_terisi)} Terisi</strong> dan <strong>{format_ribuan_id(r_kosong)} Tidak terisi</strong>,
+                dengan rata-rata probabilitas terisi <strong>{format_desimal_id(rerata_prob, 2)}%</strong>.
             </div>
             """,
             unsafe_allow_html=True,

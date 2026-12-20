@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pandas as pd
 import streamlit as st
@@ -12,6 +12,7 @@ from src.ml_engine import (
     FITUR_SENSOR,
     INFORMASI_SENSOR,
     buat_penjelasan_prediksi,
+    format_desimal_id,
     hitung_rasio_kelembapan,
     muat_dataset,
     muat_model,
@@ -54,6 +55,14 @@ def _sinkronkan_input_ke_widget(nilai_sensor: dict[str, float]) -> None:
     st.session_state["input_HumidityRatio"] = f"{nilai_sensor['HumidityRatio']:.6f}"
 
 
+def _saat_preset_berubah() -> None:
+    """Callback otomatis saat dropdown sampel berubah agar nilai form langsung sinkron."""
+    nama_preset = st.session_state.get("preset_sampel_pilihan")
+    sampel_preset = _ambil_sampel_nyata()
+    if nama_preset in sampel_preset:
+        _sinkronkan_input_ke_widget(sampel_preset[nama_preset])
+
+
 def tampilkan_prediksi() -> None:
     """Menampilkan alur input → validasi → model → output prediksi kehadiran ruangan."""
     tampilkan_header_halaman(
@@ -65,6 +74,7 @@ def tampilkan_prediksi() -> None:
     paket_model = muat_model()
     rentang_latih = paket_model["rentang"]
     sampel_preset = _ambil_sampel_nyata()
+    daftar_nama_preset = list(sampel_preset.keys())
 
     # Tampilkan informasi eksplisit Input -> Proses -> Output beserta petunjuk & batas
     st.markdown(
@@ -79,36 +89,41 @@ def tampilkan_prediksi() -> None:
             • <strong>Output (y — Target Occupancy):</strong> Kelas <code>1</code> = <strong>Terisi</strong> (ada penghuni)
             atau kelas <code>0</code> = <strong>Tidak terisi</strong> (tidak ada penghuni), disertai probabilitas prediksi.<br/>
             • <strong>Petunjuk &amp; Batas:</strong> Gunakan titik atau koma untuk desimal; jangan mengosongkan kolom.
+            Input di luar rentang latih tetap dihitung namun akan diberi <strong>peringatan ekstrapolasi</strong>.
             Model hanya valid untuk konteks ruang kantor serupa periode dataset (2–18 Feb 2015).
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # Siapkan nilai awal untuk setiap kotak input pada kunjungan pertama
+    # Siapkan nilai awal untuk pilihan sampel dan setiap kotak input pada kunjungan pertama
+    if "preset_sampel_pilihan" not in st.session_state:
+        st.session_state["preset_sampel_pilihan"] = daftar_nama_preset[0]
     if "input_Temperature" not in st.session_state:
-        _sinkronkan_input_ke_widget(next(iter(sampel_preset.values())))
+        _sinkronkan_input_ke_widget(sampel_preset[daftar_nama_preset[0]])
 
-    # Baris tombol untuk memuat sampel nyata atau mengosongkan form (uji validasi)
-    st.markdown("#### 1. Muat Sampel Nyata dari Test 2 (Opsional)")
-    kolom_preset, kolom_terapkan, kolom_kosongkan = st.columns([2.2, 0.9, 0.9], gap="small")
+    # Pilih sampel otomatis langsung mengisi form lewat on_change (tanpa tombol Terapkan)
+    st.markdown("#### 1. Pilih Sampel Nyata dari Test 2 (Otomatis Mengisi Formulir)")
+    kolom_preset, kolom_kosongkan = st.columns([3.0, 1.0], gap="small")
     with kolom_preset:
-        preset_dipilih = st.selectbox(
+        st.selectbox(
             "Pilih contoh pembacaan sensor nyata",
-            options=list(sampel_preset.keys()),
+            options=daftar_nama_preset,
+            key="preset_sampel_pilihan",
+            on_change=_saat_preset_berubah,
             label_visibility="collapsed",
         )
-    with kolom_terapkan:
-        if st.button("Terapkan Sampel", type="secondary", width="stretch"):
-            _sinkronkan_input_ke_widget(sampel_preset[preset_dipilih])
-            st.rerun()
     with kolom_kosongkan:
         if st.button("Kosongkan Input", type="secondary", width="stretch"):
             for fitur in FITUR_SENSOR:
                 st.session_state[f"input_{fitur}"] = ""
             st.rerun()
 
-    st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
+    st.caption(
+        "Nilai di dalam formulir otomatis diperbarui setiap kali Anda mengganti pilihan sampel di atas."
+    )
+
+    st.markdown("<div style='height: 0.45rem;'></div>", unsafe_allow_html=True)
 
     kolom_form, kolom_hasil = st.columns([1.05, 1.0], gap="large")
 
@@ -128,8 +143,8 @@ def tampilkan_prediksi() -> None:
                     key="input_Temperature",
                     placeholder="Contoh: 21.50",
                     help=(
-                        f"Rentang latih: {rentang_latih['Temperature'][0]:.2f}–"
-                        f"{rentang_latih['Temperature'][1]:.2f} °C | "
+                        f"Rentang latih: {format_desimal_id(rentang_latih['Temperature'][0], 2)}–"
+                        f"{format_desimal_id(rentang_latih['Temperature'][1], 2)} °C | "
                         f"Batas wajar: {BATAS_FISIKA_SENSOR['Temperature'][0]}–{BATAS_FISIKA_SENSOR['Temperature'][1]} °C"
                     ),
                 )
@@ -138,8 +153,8 @@ def tampilkan_prediksi() -> None:
                     key="input_Light",
                     placeholder="Contoh: 430.00",
                     help=(
-                        f"Rentang latih: {rentang_latih['Light'][0]:.2f}–"
-                        f"{rentang_latih['Light'][1]:.2f} Lux | "
+                        f"Rentang latih: {format_desimal_id(rentang_latih['Light'][0], 1)}–"
+                        f"{format_desimal_id(rentang_latih['Light'][1], 1)} Lux | "
                         f"Batas wajar: {BATAS_FISIKA_SENSOR['Light'][0]}–{BATAS_FISIKA_SENSOR['Light'][1]} Lux"
                     ),
                 )
@@ -150,8 +165,8 @@ def tampilkan_prediksi() -> None:
                     key="input_Humidity",
                     placeholder="Contoh: 27.50",
                     help=(
-                        f"Rentang latih: {rentang_latih['Humidity'][0]:.2f}–"
-                        f"{rentang_latih['Humidity'][1]:.2f} % | "
+                        f"Rentang latih: {format_desimal_id(rentang_latih['Humidity'][0], 2)}–"
+                        f"{format_desimal_id(rentang_latih['Humidity'][1], 2)} % | "
                         f"Batas wajar: {BATAS_FISIKA_SENSOR['Humidity'][0]}–{BATAS_FISIKA_SENSOR['Humidity'][1]} %"
                     ),
                 )
@@ -160,8 +175,8 @@ def tampilkan_prediksi() -> None:
                     key="input_CO2",
                     placeholder="Contoh: 750.00",
                     help=(
-                        f"Rentang latih: {rentang_latih['CO2'][0]:.2f}–"
-                        f"{rentang_latih['CO2'][1]:.2f} ppm | "
+                        f"Rentang latih: {format_desimal_id(rentang_latih['CO2'][0], 1)}–"
+                        f"{format_desimal_id(rentang_latih['CO2'][1], 1)} ppm | "
                         f"Batas wajar: {BATAS_FISIKA_SENSOR['CO2'][0]}–{BATAS_FISIKA_SENSOR['CO2'][1]} ppm"
                     ),
                 )
@@ -178,8 +193,8 @@ def tampilkan_prediksi() -> None:
                     key="input_HumidityRatio",
                     placeholder="Contoh: 0.004250",
                     help=(
-                        f"Rentang latih: {rentang_latih['HumidityRatio'][0]:.6f}–"
-                        f"{rentang_latih['HumidityRatio'][1]:.6f} kg/kg | "
+                        f"Rentang latih: {format_desimal_id(rentang_latih['HumidityRatio'][0], 6)}–"
+                        f"{format_desimal_id(rentang_latih['HumidityRatio'][1], 6)} kg/kg | "
                         f"Batas wajar: {BATAS_FISIKA_SENSOR['HumidityRatio'][0]}–{BATAS_FISIKA_SENSOR['HumidityRatio'][1]}"
                     ),
                 )
@@ -229,13 +244,14 @@ def tampilkan_prediksi() -> None:
             else:
                 if daftar_peringatan:
                     st.warning(
-                        "**Catatan ekstrapolasi rentang latih:**\n\n"
+                        "⚠️ **Peringatan: Input di Luar Rentang Data Latih**\n\n"
                         + "\n".join(f"- {pesan}" for pesan in daftar_peringatan)
                     )
 
                 hasil = prediksi_status_ruangan(nilai_bersih)
                 penjelasan = buat_penjelasan_prediksi(nilai_bersih, hasil["prediction"])
-                waktu_prediksi = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                # Gunakan zona waktu UTC secara eksplisit agar konsisten antara lokal & Cloud
+                waktu_prediksi = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
                 # Simpan ke riwayat sesi pengguna (data terbaru di urutan pertama)
                 st.session_state["history"].insert(
@@ -272,7 +288,7 @@ def tampilkan_prediksi() -> None:
 
                 st.markdown(
                     f"""
-                    <div class="rs-folio-card" style="border-color: {warna_aksen}; box-shadow: 0 0 28px rgba(198,167,123,0.14);">
+                    <div class="rs-folio-card" style="height:auto; border-color: {warna_aksen}; box-shadow: 0 0 28px rgba(198,167,123,0.14);">
                         <div class="rs-folio-label">Output Prediksi · {waktu_prediksi}</div>
                         <div style="margin: 0.45rem 0 0.7rem 0;">
                             <span class="rs-badge {kelas_badge}">{hasil['label_id']} (Kode {hasil['prediction']})</span>
@@ -283,14 +299,14 @@ def tampilkan_prediksi() -> None:
                         <div class="rs-folio-sub" style="margin-top: 0.8rem;">
                             <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
                                 <span>Probabilitas <strong>Terisi (1)</strong></span>
-                                <span class="rs-mono" style="color:#A8DBBA;">{persen_terisi:.2f}%</span>
+                                <span class="rs-mono" style="color:#A8DBBA;">{format_desimal_id(persen_terisi, 2)}%</span>
                             </div>
                             <div style="height:8px; background:#0D1829; border-radius:999px; overflow:hidden; border:1px solid rgba(198,167,123,0.25); margin-bottom:0.7rem;">
                                 <div style="width:{persen_terisi:.2f}%; height:100%; background:#7EB693;"></div>
                             </div>
                             <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
                                 <span>Probabilitas <strong>Tidak terisi (0)</strong></span>
-                                <span class="rs-mono" style="color:#E7B2A5;">{persen_kosong:.2f}%</span>
+                                <span class="rs-mono" style="color:#E7B2A5;">{format_desimal_id(persen_kosong, 2)}%</span>
                             </div>
                             <div style="height:8px; background:#0D1829; border-radius:999px; overflow:hidden; border:1px solid rgba(198,167,123,0.25);">
                                 <div style="width:{persen_kosong:.2f}%; height:100%; background:#C48272;"></div>
@@ -301,14 +317,20 @@ def tampilkan_prediksi() -> None:
                     unsafe_allow_html=True,
                 )
 
+                st.caption(
+                    "💾 Hasil prediksi hanya tersimpan sementara pada sesi browser ini dan akan hilang "
+                    "jika halaman di-refresh. Unduh cadangannya melalui menu **IV · Riwayat Prediksi**."
+                )
+
                 st.markdown("##### Ringkasan Input yang Diprediksi")
                 tabel_input = pd.DataFrame(
                     [
                         {
                             "Fitur (X)": fitur,
                             "Arti": INFORMASI_SENSOR[fitur]["indo"],
-                            "Nilai Input": INFORMASI_SENSOR[fitur]["fmt"].format(
-                                nilai_bersih[fitur]
+                            "Nilai Input": format_desimal_id(
+                                nilai_bersih[fitur],
+                                6 if fitur == "HumidityRatio" else (1 if fitur in ("Light", "CO2") else 2),
                             ),
                             "Satuan": INFORMASI_SENSOR[fitur]["unit"],
                         }
@@ -337,7 +359,7 @@ def tampilkan_prediksi() -> None:
         else:
             st.markdown(
                 """
-                <div class="rs-folio-card" style="padding: 2rem; text-align: center;">
+                <div class="rs-folio-card" style="height:auto; padding: 2rem; text-align: center;">
                     <div class="rs-folio-label">Menunggu Input Pengguna</div>
                     <div class="rs-folio-value" style="font-size: 1.55rem; margin: 0.55rem 0;">
                         Belum Ada Prediksi Dijalankan

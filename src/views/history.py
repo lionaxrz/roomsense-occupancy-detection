@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from src.ml_engine import format_ribuan_id
 from src.styles import tampilkan_header_halaman, tampilkan_pemisah_dekoratif
 
 
@@ -17,6 +18,14 @@ def tampilkan_riwayat() -> None:
     )
 
     riwayat = st.session_state.get("history", [])
+
+    # Imbauan penyimpanan sementara sesi browser & zona waktu UTC
+    st.info(
+        "ℹ️ **Penyimpanan Sementara:** Riwayat prediksi hanya tersimpan pada sesi browser saat ini "
+        "dan **akan hilang jika halaman di-refresh atau tab ditutup**. "
+        "Gunakan tombol **Unduh Riwayat (CSV)** jika ingin menyimpan hasilnya. "
+        "Seluruh stempel waktu menggunakan zona waktu **UTC**."
+    )
 
     if not riwayat:
         st.markdown(
@@ -34,7 +43,7 @@ def tampilkan_riwayat() -> None:
     df_riwayat = pd.DataFrame(
         [
             {
-                "Waktu": item["Waktu"],
+                "Waktu (UTC)": item["Waktu"],
                 "Status": item.get("Hasil_ID", "Terisi" if item["Hasil"] == "Occupied" else "Tidak terisi"),
                 "Kelas": item.get("Kelas", 1 if item["Hasil"] == "Occupied" else 0),
                 "Prob. Terisi (%)": round(item["Prob_Occupied"] * 100, 2)
@@ -57,22 +66,26 @@ def tampilkan_riwayat() -> None:
     jumlah_terisi = int((df_riwayat["Kelas"] == 1).sum())
     jumlah_kosong = int((df_riwayat["Kelas"] == 0).sum())
 
-    k1, k2, k3 = st.columns(3, gap="medium")
-    with k1:
-        st.markdown(
-            f"<div class='rs-folio-card'><div class='rs-folio-label'>Total Catatan</div><div class='rs-folio-value rs-mono'>{total}</div></div>",
-            unsafe_allow_html=True,
-        )
-    with k2:
-        st.markdown(
-            f"<div class='rs-folio-card'><div class='rs-folio-label'>Terisi (1)</div><div class='rs-folio-value rs-mono' style='color:#A8DBBA;'>{jumlah_terisi}</div></div>",
-            unsafe_allow_html=True,
-        )
-    with k3:
-        st.markdown(
-            f"<div class='rs-folio-card'><div class='rs-folio-label'>Tidak terisi (0)</div><div class='rs-folio-value rs-mono' style='color:#E7B2A5;'>{jumlah_kosong}</div></div>",
-            unsafe_allow_html=True,
-        )
+    # CSS Grid responsif 3 kartu agar tinggi seragam dan rapi di tablet/HP
+    st.markdown(
+        f"""
+        <div class="rs-grid-3">
+            <div class="rs-folio-card">
+                <div class="rs-folio-label">Total Catatan Sesi</div>
+                <div class="rs-folio-value rs-mono">{format_ribuan_id(total)}</div>
+            </div>
+            <div class="rs-folio-card">
+                <div class="rs-folio-label">Terisi (1)</div>
+                <div class="rs-folio-value rs-mono" style="color:#A8DBBA;">{format_ribuan_id(jumlah_terisi)}</div>
+            </div>
+            <div class="rs-folio-card">
+                <div class="rs-folio-label">Tidak terisi (0)</div>
+                <div class="rs-folio-value rs-mono" style="color:#E7B2A5;">{format_ribuan_id(jumlah_kosong)}</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     tampilkan_pemisah_dekoratif("✦")
 
@@ -109,11 +122,17 @@ def tampilkan_riwayat() -> None:
         )
         data_tersaring = data_tersaring[cocok]
 
-    st.caption(f"Menampilkan {len(data_tersaring)} dari {len(df_riwayat)} catatan riwayat.")
+    st.caption(
+        f"Menampilkan {format_ribuan_id(len(data_tersaring))} dari "
+        f"{format_ribuan_id(len(df_riwayat))} catatan riwayat."
+    )
     st.dataframe(data_tersaring, width="stretch", hide_index=True)
 
-    b1, b2, _ = st.columns([1.0, 1.0, 2.0], gap="medium")
-    with b1:
+    st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
+
+    # Pisahkan tombol Unduh (kiri) dan Hapus (kanan jauh, warna merah peringatan) agar tidak salah klik
+    kol_unduh, _, kol_hapus = st.columns([1.25, 2.1, 1.15], gap="medium")
+    with kol_unduh:
         csv_bytes = data_tersaring.to_csv(index=False).encode("utf-8")
         st.download_button(
             "Unduh Riwayat (CSV)",
@@ -122,7 +141,12 @@ def tampilkan_riwayat() -> None:
             mime="text/csv",
             width="stretch",
         )
-    with b2:
-        if st.button("Bersihkan Riwayat", type="secondary", width="stretch"):
+    with kol_hapus:
+        if st.button(
+            "Hapus Riwayat",
+            key="btn_hapus_riwayat",
+            help="Hati-hati: menghapus seluruh catatan riwayat prediksi pada sesi ini secara permanen.",
+            width="stretch",
+        ):
             st.session_state["history"] = []
             st.rerun()

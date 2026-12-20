@@ -33,8 +33,11 @@ def tampilkan_halaman_awal() -> None:
                     <div class="rs-divider-line"></div>
                 </div>
                 <p style="font-size: 1.0rem; line-height: 1.7; color: #E5D9C5; margin-bottom: 1.1rem;">
-                    Aplikasi klasifikasi biner ini mendeteksi status kehadiran penghuni ruangan tanpa kamera
+                    Aplikasi klasifikasi biner ini mengevaluasi status kehadiran penghuni ruangan tanpa kamera
                     untuk menjaga privasi dan mendukung efisiensi energi (lampu &amp; AC).
+                    <strong>Catatan:</strong> sistem ini merupakan <em>simulasi berbasis dataset historis UCI 357</em>
+                    (bukan pembacaan sensor IoT secara real-time), namun arsitekturnya dapat dikembangkan
+                    ke perangkat IoT di masa depan.
                 </p>
                 <div class="rs-parchment-note" style="margin-bottom: 1.2rem; font-size: 0.9rem;">
                     <strong>Alur Input → Proses → Output:</strong><br/>
@@ -51,9 +54,9 @@ def tampilkan_halaman_awal() -> None:
             unsafe_allow_html=True,
         )
 
-        tombol_mulai, tombol_prediksi = st.columns([0.55, 0.55], gap="small")
-        with tombol_mulai:
-            if st.button("Mulai Pemantauan", type="primary", width="stretch"):
+        tombol_jelajah, tombol_prediksi = st.columns([0.55, 0.55], gap="small")
+        with tombol_jelajah:
+            if st.button("Jelajahi ROOMSENSE", type="primary", width="stretch"):
                 st.session_state["entered_dashboard"] = True
                 st.session_state["active_page"] = "Ringkasan"
                 st.session_state["nav_radio"] = "Ringkasan"
@@ -69,11 +72,11 @@ def tampilkan_halaman_awal() -> None:
             """
             <div style="margin-top: 1.35rem; display: flex; gap: 1.4rem; flex-wrap: wrap; color: #B0A490; font-size: 0.83rem;">
                 <div><span style="color:#C6A77B;">✦</span> 5 Sensor Lingkungan</div>
-                <div><span style="color:#C6A77B;">✦</span> 20.560 Observasi UCI</div>
+                <div><span style="color:#C6A77B;">✦</span> 20.560 Observasi Historis UCI</div>
                 <div><span style="color:#C6A77B;">✦</span> Privasi Tanpa Kamera</div>
             </div>
             <div style="margin-top: 0.8rem; font-size: 0.78rem; color: #9C917F; line-height: 1.55;">
-                <strong>Batas penggunaan:</strong> Model dilatih pada data ruang kantor (2–18 Feb 2015)
+                <strong>Batas penggunaan:</strong> Model dilatih pada data historis ruang kantor (2–18 Feb 2015)
                 sehingga hasil prediksi hanya representatif untuk karakteristik sensor dan ruangan serupa.
             </div>
             """,
@@ -87,7 +90,7 @@ def tampilkan_halaman_awal() -> None:
                 <div class="rs-animate rs-cover-frame">
                     <img src="data:image/jpeg;base64,{gambar_b64}" alt="Ilustrasi deteksi kehadiran penghuni ruangan berbasis sensor lingkungan non-kamera" />
                     <div class="rs-cover-caption">
-                        Sensor lingkungan non-kamera membaca suhu, kelembapan, cahaya, CO₂, dan rasio kelembapan untuk mengenali keberadaan penghuni.
+                        Ilustrasi konsep: data suhu, kelembapan, cahaya, CO₂, dan rasio kelembapan dianalisis model ML untuk mengenali keberadaan penghuni (dataset historis UCI 357).
                     </div>
                 </div>
                 """,
