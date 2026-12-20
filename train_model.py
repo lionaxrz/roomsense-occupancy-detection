@@ -166,6 +166,10 @@ def bandingkan_kandidat_cv(
             },
             n_jobs=-1,
         )
+        roc_values = np.asarray(skor_cv["test_roc_auc"], dtype=float)
+        jumlah_fold_roc_valid = int(np.sum(~np.isnan(roc_values)))
+        roc_rerata = float(np.nanmean(roc_values)) if jumlah_fold_roc_valid > 0 else 0.0
+
         daftar_hasil.append(
             {
                 "Algoritma": nama_model,
@@ -174,7 +178,8 @@ def bandingkan_kandidat_cv(
                 "Recall_Rerata": float(np.mean(skor_cv["test_recall"])),
                 "Precision_Rerata": float(np.mean(skor_cv["test_precision"])),
                 "Accuracy_Rerata": float(np.mean(skor_cv["test_accuracy"])),
-                "ROC_AUC_Rerata": float(np.mean(skor_cv["test_roc_auc"])),
+                "ROC_AUC_Rerata": roc_rerata,
+                "Fold_ROC_Valid": f"{jumlah_fold_roc_valid}/{len(roc_values)}",
                 "F1_Tiap_Fold": [round(float(v), 4) for v in skor_cv["test_f1"]],
             }
         )
