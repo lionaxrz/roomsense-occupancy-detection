@@ -92,19 +92,27 @@ def tampilkan_sidebar() -> str:
             st.session_state["entered_dashboard"] = False
             st.rerun()
 
-        st.markdown(
-            f"""
-            <div style="margin-top: 1.5rem; padding-top: 0.9rem; border-top: 1px solid rgba(198,167,123,0.22); font-size: 0.78rem; color: #B0A490; line-height: 1.65;">
-                <span style="color:#C6A77B;">✦ Model Aktif:</span> Random Forest (300 pohon)<br/>
-                <span style="color:#C6A77B;">✦ Input:</span> 5 Sensor Lingkungan<br/>
-                <span style="color:#C6A77B;">✦ Output:</span> Terisi (1) / Tidak terisi (0)<br/>
-                <span style="color:#C6A77B;">✦ Riwayat Sesi:</span> {len(st.session_state['history'])} prediksi
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        st.session_state["sidebar_riwayat_ph"] = st.empty()
+        perbarui_info_sidebar()
 
     return halaman_dipilih
+
+
+def perbarui_info_sidebar() -> None:
+    """Memperbarui ringkasan jumlah riwayat sesi di sidebar secara langsung."""
+    placeholder = st.session_state.get("sidebar_riwayat_ph")
+    if placeholder is None:
+        return
+    jumlah = len(st.session_state.get("history", []))
+    html_sb = (
+        '<div style="margin-top: 1.5rem; padding-top: 0.9rem; border-top: 1px solid rgba(198,167,123,0.22); font-size: 0.78rem; color: #B0A490; line-height: 1.65;">'
+        '<span style="color:#C6A77B;">✦ Model Aktif:</span> Random Forest (300 pohon)<br/>'
+        '<span style="color:#C6A77B;">✦ Input:</span> 5 Sensor Lingkungan<br/>'
+        '<span style="color:#C6A77B;">✦ Output:</span> Terisi (1) / Tidak terisi (0)<br/>'
+        f'<span style="color:#C6A77B;">✦ Riwayat Sesi:</span> {jumlah} prediksi'
+        '</div>'
+    )
+    placeholder.markdown(html_sb, unsafe_allow_html=True)
 
 
 def jalankan_aplikasi() -> None:
