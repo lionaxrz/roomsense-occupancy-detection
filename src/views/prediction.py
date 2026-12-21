@@ -19,7 +19,7 @@ from src.ml_engine import (
     prediksi_status_ruangan,
     validasi_masukan_sensor,
 )
-from src.styles import tampilkan_header_halaman, tampilkan_pemisah_dekoratif
+from src.styles import render_html, tampilkan_header_halaman, tampilkan_pemisah_dekoratif
 
 
 def _ambil_sampel_nyata() -> dict[str, dict[str, float]]:
@@ -272,6 +272,19 @@ def tampilkan_prediksi() -> None:
                     },
                 )
 
+                # Langsung perbarui angka Riwayat Sesi di sidebar tanpa menunggu pindah halaman
+                placeholder_sb = st.session_state.get("sidebar_riwayat_ph")
+                if placeholder_sb is not None:
+                    html_sb = (
+                        '<div style="margin-top: 1.5rem; padding-top: 0.9rem; border-top: 1px solid rgba(198,167,123,0.22); font-size: 0.78rem; color: #B0A490; line-height: 1.65;">'
+                        '<span style="color:#C6A77B;">✦ Model Aktif:</span> Random Forest (300 pohon)<br/>'
+                        '<span style="color:#C6A77B;">✦ Input:</span> 5 Sensor Lingkungan<br/>'
+                        '<span style="color:#C6A77B;">✦ Output:</span> Terisi (1) / Tidak terisi (0)<br/>'
+                        f'<span style="color:#C6A77B;">✦ Riwayat Sesi:</span> {len(st.session_state["history"])} prediksi'
+                        '</div>'
+                    )
+                    placeholder_sb.markdown(html_sb, unsafe_allow_html=True)
+
                 adalah_terisi = hasil["prediction"] == 1
                 kelas_badge = "rs-badge-occupied" if adalah_terisi else "rs-badge-unoccupied"
                 warna_aksen = "#7EB693" if adalah_terisi else "#C48272"
@@ -286,7 +299,7 @@ def tampilkan_prediksi() -> None:
 
                 st.success(f"Hasil prediksi: {hasil['label_id']} (kelas {hasil['prediction']})")
 
-                st.markdown(
+                render_html(
                     f"""
                     <div class="rs-folio-card" style="height:auto; border-color: {warna_aksen}; box-shadow: 0 0 28px rgba(198,167,123,0.14);">
                         <div class="rs-folio-label">Output Prediksi · {waktu_prediksi}</div>
@@ -313,8 +326,7 @@ def tampilkan_prediksi() -> None:
                             </div>
                         </div>
                     </div>
-                    """,
-                    unsafe_allow_html=True,
+                    """
                 )
 
                 st.caption(

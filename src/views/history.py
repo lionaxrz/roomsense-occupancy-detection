@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from src.ml_engine import format_ribuan_id
-from src.styles import tampilkan_header_halaman, tampilkan_pemisah_dekoratif
+from src.styles import render_html, tampilkan_header_halaman, tampilkan_pemisah_dekoratif
 
 
 def tampilkan_riwayat() -> None:
@@ -66,8 +66,8 @@ def tampilkan_riwayat() -> None:
     jumlah_terisi = int((df_riwayat["Kelas"] == 1).sum())
     jumlah_kosong = int((df_riwayat["Kelas"] == 0).sum())
 
-    # CSS Grid responsif 3 kartu agar tinggi seragam dan rapi di tablet/HP
-    st.markdown(
+    # Render HTML rapat agar semua kartu ter-render rapi dan tidak berubah jadi blok kode
+    render_html(
         f"""
         <div class="rs-grid-3">
             <div class="rs-folio-card">
@@ -83,8 +83,7 @@ def tampilkan_riwayat() -> None:
                 <div class="rs-folio-value rs-mono" style="color:#E7B2A5;">{format_ribuan_id(jumlah_kosong)}</div>
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
     tampilkan_pemisah_dekoratif("✦")

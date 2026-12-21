@@ -12,7 +12,7 @@ from src.ml_engine import (
     format_ribuan_id,
     muat_dataset,
 )
-from src.styles import tampilkan_header_halaman, tampilkan_pemisah_dekoratif
+from src.styles import render_html, tampilkan_header_halaman, tampilkan_pemisah_dekoratif
 
 
 def _desimal_fitur(fitur: str) -> int:
@@ -85,10 +85,7 @@ def tampilkan_pemantauan_sensor() -> None:
             """
         )
 
-    st.markdown(
-        f'<div class="rs-grid-5">{"".join(potongan_kartu)}</div>',
-        unsafe_allow_html=True,
-    )
+    render_html(f'<div class="rs-grid-5">{"".join(potongan_kartu)}</div>')
 
     tampilkan_pemisah_dekoratif("✦")
 

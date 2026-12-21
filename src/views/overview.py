@@ -14,7 +14,7 @@ from src.ml_engine import (
     muat_dataset,
     prediksi_status_ruangan,
 )
-from src.styles import tampilkan_header_halaman, tampilkan_pemisah_dekoratif
+from src.styles import render_html, tampilkan_header_halaman, tampilkan_pemisah_dekoratif
 
 
 def _desimal_fitur(fitur: str) -> int:
@@ -84,8 +84,8 @@ def tampilkan_ringkasan() -> None:
         else ""
     )
 
-    # Gunakan CSS Grid responsif agar 4 kartu selalu sama tinggi dan turun baris rapi di tablet/HP
-    st.markdown(
+    # Gunakan render_html agar indentasi HTML tidak dianggap blok kode Markdown
+    render_html(
         f"""
         <div class="rs-grid-4">
             <div class="rs-folio-card">
@@ -131,8 +131,7 @@ def tampilkan_ringkasan() -> None:
                 </div>
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
     tampilkan_pemisah_dekoratif("✦ ❖ ✦")
@@ -173,10 +172,7 @@ def tampilkan_ringkasan() -> None:
             """
         )
 
-    st.markdown(
-        f'<div class="rs-grid-5">{"".join(potongan_kartu_sensor)}</div>',
-        unsafe_allow_html=True,
-    )
+    render_html(f'<div class="rs-grid-5">{"".join(potongan_kartu_sensor)}</div>')
 
     st.markdown("<div style='height: 1.2rem;'></div>", unsafe_allow_html=True)
 
