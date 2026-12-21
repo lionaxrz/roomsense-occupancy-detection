@@ -55,6 +55,10 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
             color: #E5D9C5;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }}
+        .block-container {{
+            padding-top: 2.2rem !important;
+            padding-bottom: 2rem !important;
+        }}
 
         /* Pengaturan header dan elemen bawaan Streamlit */
         header[data-testid="stHeader"] {{
@@ -403,6 +407,16 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
         """,
         unsafe_allow_html=True,
     )
+
+
+def render_html(markup: str) -> None:
+    """Merender HTML multi-baris secara aman tanpa dianggap blok kode Markdown.
+
+    Parser Markdown menganggap baris yang diawali >= 4 spasi sebagai code block,
+    sehingga indentasi dan baris kosong dihilangkan sebelum dikirim ke Streamlit.
+    """
+    html_rapat = "".join(baris.strip() for baris in markup.splitlines() if baris.strip())
+    st.markdown(html_rapat, unsafe_allow_html=True)
 
 
 def tampilkan_header_halaman(bagian: str, judul: str, subjudul: str) -> None:
