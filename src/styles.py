@@ -1,8 +1,21 @@
-"""Pengaturan gaya visual (CSS) dan komponen antarmuka global ROOMSENSE."""
-
 from __future__ import annotations
 
 import streamlit as st
+
+# Metadata SEO & Open Graph terpusat untuk aplikasi ROOMSENSE
+META_APP = {
+    "title": "ROOMSENSE · Deteksi Kehadiran Penghuni Ruangan",
+    "description": (
+        "Aplikasi web klasifikasi biner berbasis Machine Learning (Random Forest) untuk "
+        "mendeteksi kehadiran penghuni ruangan dari 5 sensor lingkungan tanpa kamera, "
+        "menggunakan dataset UCI Occupancy Detection (ID 357)."
+    ),
+    "url": "https://roomsense-nagoya7.streamlit.app/",
+    "og_image": (
+        "https://raw.githubusercontent.com/lionaxrz/roomsense-occupancy-detection/"
+        "main/assets/hero_occupancy.jpg"
+    ),
+}
 
 # Palet warna utama aplikasi (navy malam dengan aksen emas hangat)
 PALET_WARNA = {
@@ -140,9 +153,10 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
             font-variant-numeric: tabular-nums;
         }}
 
-        /* Kartu ringkasan informasi (tinggi seragam) */
+        /* Kartu ringkasan informasi (tinggi seragam + hover lift + skeleton shimmer) */
         .rs-folio-card {{
             position: relative;
+            overflow: hidden;
             height: 100%;
             display: flex;
             flex-direction: column;
@@ -155,7 +169,57 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
             box-shadow:
                 inset 0 1px 0 rgba(229, 217, 197, 0.08),
                 0 12px 32px rgba(5, 10, 18, 0.42);
-            transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.28s ease,
+                        box-shadow 0.32s ease;
+        }}
+        /* Kilau skeleton shimmer saat kartu pertama kali tampil */
+        .rs-folio-card::before {{
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -130%;
+            width: 75%;
+            height: 100%;
+            background: linear-gradient(
+                105deg,
+                transparent 0%,
+                rgba(229, 217, 197, 0.05) 35%,
+                rgba(198, 167, 123, 0.16) 50%,
+                rgba(229, 217, 197, 0.05) 65%,
+                transparent 100%
+            );
+            transform: skewX(-18deg);
+            pointer-events: none;
+            animation: rsSkeletonSweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+        }}
+        .rs-folio-card:hover::before {{
+            animation: rsSkeletonSweepHover 0.95s ease-out 1 forwards;
+        }}
+        .rs-skeleton {{
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                90deg,
+                rgba(24, 42, 67, 0.85) 25%,
+                rgba(198, 167, 123, 0.18) 50%,
+                rgba(24, 42, 67, 0.85) 75%
+            );
+            background-size: 200% 100%;
+            border-radius: 8px;
+            animation: rsSkeletonPulse 1.6s ease-in-out infinite;
+        }}
+        @keyframes rsSkeletonSweep {{
+            0% {{ left: -130%; }}
+            100% {{ left: 165%; }}
+        }}
+        @keyframes rsSkeletonSweepHover {{
+            0% {{ left: -130%; }}
+            100% {{ left: 165%; }}
+        }}
+        @keyframes rsSkeletonPulse {{
+            0% {{ background-position: 200% 0; }}
+            100% {{ background-position: -200% 0; }}
         }}
         /* Grid responsif agar kartu otomatis turun baris di tablet & HP tanpa saling tindih */
         .rs-grid-4 {{
@@ -216,11 +280,12 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
             }}
         }}
         .rs-folio-card:hover {{
-            border-color: rgba(198, 167, 123, 0.55);
+            transform: translateY(-4px);
+            border-color: rgba(198, 167, 123, 0.65);
             box-shadow:
-                inset 0 1px 0 rgba(229, 217, 197, 0.12),
-                0 14px 36px rgba(5, 10, 18, 0.55),
-                0 0 24px rgba(198, 167, 123, 0.10);
+                inset 0 1px 0 rgba(229, 217, 197, 0.16),
+                0 18px 40px rgba(5, 10, 18, 0.62),
+                0 0 28px rgba(198, 167, 123, 0.15);
         }}
         .rs-folio-label {{
             font-family: 'Cinzel', serif;
@@ -300,7 +365,26 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
             box-shadow: 0 0 16px rgba(196, 130, 114, 0.10);
         }}
 
-        /* Tombol aksi utama */
+        /* Tombol aksi utama (+ animasi tekan / press feedback) */
+        div.stButton > button,
+        div.stFormSubmitButton > button,
+        div.stDownloadButton > button {{
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.24s ease,
+                        background 0.24s ease,
+                        border-color 0.24s ease !important;
+            will-change: transform;
+        }}
+        div.stButton > button:active,
+        div.stFormSubmitButton > button:active,
+        div.stDownloadButton > button:active {{
+            transform: translateY(1.5px) scale(0.96) !important;
+            box-shadow:
+                inset 0 2px 8px rgba(5, 10, 18, 0.38),
+                0 2px 10px rgba(198, 167, 123, 0.22) !important;
+        }}
         div.stButton > button[kind="primary"],
         div.stFormSubmitButton > button {{
             background: linear-gradient(135deg, #C6A77B 0%, #A8875A 100%) !important;
@@ -313,13 +397,12 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
             padding: 0.62rem 1.45rem !important;
             border-radius: 6px !important;
             box-shadow: 0 6px 24px rgba(198, 167, 123, 0.28) !important;
-            transition: all 0.28s ease !important;
         }}
         div.stButton > button[kind="primary"]:hover,
         div.stFormSubmitButton > button:hover {{
             background: linear-gradient(135deg, #D8BC92 0%, #B89668 100%) !important;
-            transform: translateY(-1px);
-            box-shadow: 0 8px 30px rgba(198, 167, 123, 0.42) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(198, 167, 123, 0.44) !important;
         }}
 
         /* Tombol sekunder */
@@ -330,11 +413,15 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
             font-family: 'Cinzel', serif !important;
             letter-spacing: 0.08em !important;
             border-radius: 6px !important;
-            transition: all 0.25s ease !important;
         }}
         div.stButton > button[kind="secondary"]:hover {{
             background: rgba(198, 167, 123, 0.18) !important;
             border-color: #C6A77B !important;
+            transform: translateY(-1.5px);
+        }}
+        div.stButton > button[kind="secondary"]:active {{
+            transform: translateY(1.5px) scale(0.96) !important;
+            background: rgba(198, 167, 123, 0.26) !important;
         }}
 
         /* Tombol peringatan merah untuk aksi hapus permanen */
@@ -346,12 +433,32 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
             font-weight: 600 !important;
             letter-spacing: 0.08em !important;
             border-radius: 6px !important;
-            transition: all 0.25s ease !important;
         }}
         .st-key-btn_hapus_riwayat button:hover {{
             background: rgba(192, 57, 57, 0.96) !important;
             border-color: #FFB3B3 !important;
+            transform: translateY(-1.5px);
             box-shadow: 0 6px 20px rgba(192, 57, 57, 0.35) !important;
+        }}
+        .st-key-btn_hapus_riwayat button:active {{
+            transform: translateY(1.5px) scale(0.95) !important;
+            background: rgba(145, 36, 36, 1) !important;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+        }}
+
+        /* Efek tekan untuk tombol unduh CSV */
+        div.stDownloadButton > button {{
+            background: rgba(35, 59, 85, 0.55) !important;
+            color: #E5D9C5 !important;
+            border: 1px solid rgba(198, 167, 123, 0.42) !important;
+            font-family: 'Cinzel', serif !important;
+            letter-spacing: 0.08em !important;
+            border-radius: 6px !important;
+        }}
+        div.stDownloadButton > button:hover {{
+            background: rgba(198, 167, 123, 0.20) !important;
+            border-color: #C6A77B !important;
+            transform: translateY(-1.5px);
         }}
 
         /* Kotak input dan tabel data */
@@ -374,6 +481,95 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
         }}
         .rs-animate {{
             animation: rsFadeIn 0.55s ease-out both;
+        }}
+
+        /* Animasi judul hero ROOMSENSE: muncul huruf demi huruf dari bawah (sekali saja) */
+        .rs-hero-char-mask {{
+            display: inline-block;
+            overflow: hidden;
+            vertical-align: bottom;
+            line-height: 1.08;
+        }}
+        .rs-hero-char {{
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(115%);
+            animation: rsLetterRise 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            will-change: transform, opacity;
+        }}
+        @keyframes rsLetterRise {{
+            0% {{ opacity: 0; transform: translateY(115%); }}
+            100% {{ opacity: 1; transform: translateY(0); }}
+        }}
+
+        /* Satu baris teks berjalan (marquee) tanpa putus, kecepatan pelan */
+        .rs-marquee-wrap {{
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 1.05rem;
+            padding: 0.48rem 0;
+            border-top: 1px solid rgba(198, 167, 123, 0.24);
+            border-bottom: 1px solid rgba(198, 167, 123, 0.24);
+            background: linear-gradient(90deg, rgba(16, 29, 48, 0.92), rgba(24, 42, 67, 0.55), rgba(16, 29, 48, 0.92));
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+        }}
+        .rs-marquee-track {{
+            display: flex;
+            align-items: center;
+            width: max-content;
+            animation: rsMarquee 42s linear infinite;
+            will-change: transform;
+        }}
+        .rs-marquee-wrap:hover .rs-marquee-track {{
+            animation-play-state: paused;
+        }}
+        .rs-marquee-item {{
+            display: inline-block;
+            white-space: nowrap;
+            font-family: 'Cinzel', serif;
+            font-size: 0.74rem;
+            letter-spacing: 0.2em;
+            color: #C6A77B;
+            padding-right: 2.2rem;
+        }}
+        @keyframes rsMarquee {{
+            0% {{ transform: translateX(0); }}
+            100% {{ transform: translateX(-50%); }}
+        }}
+
+        /* Hilangkan celah vertikal dari iframe skrip runtime tersembunyi */
+        iframe[title="rs-runtime-meta"],
+        iframe[height="0"] {{
+            display: block !important;
+            height: 0 !important;
+            width: 0 !important;
+            border: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            position: absolute !important;
+            pointer-events: none !important;
+        }}
+        div[data-testid="stElementContainer"]:has(iframe[title="rs-runtime-meta"]),
+        div[data-testid="stElementContainer"]:has(iframe[height="0"]) {{
+            display: none !important;
+            height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }}
+
+        /* Hormati preferensi pengguna yang mengurangi animasi */
+        @media (prefers-reduced-motion: reduce) {{
+            .rs-hero-char,
+            .rs-folio-card::before,
+            .rs-marquee-track,
+            .rs-animate,
+            .rs-skeleton {{
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }}
         }}
 
         /* Bingkai ilustrasi hero pada halaman awal */
@@ -420,12 +616,12 @@ def render_html(markup: str) -> None:
 
 
 def tampilkan_header_halaman(bagian: str, judul: str, subjudul: str) -> None:
-    """Menampilkan penanda bagian, judul utama, subjudul, dan garis pemisah."""
-    st.markdown(
+    """Menampilkan penanda bagian, judul utama (dengan kelas scramble), dan garis pemisah."""
+    render_html(
         f"""
         <div class="rs-animate">
             <div class="rs-chapter-kicker">{bagian}</div>
-            <h1 class="rs-page-title">{judul}</h1>
+            <h1 class="rs-page-title rs-scramble" data-text="{judul}">{judul}</h1>
             <div class="rs-lead">{subjudul}</div>
             <div class="rs-divider">
                 <div class="rs-divider-line"></div>
@@ -433,9 +629,153 @@ def tampilkan_header_halaman(bagian: str, judul: str, subjudul: str) -> None:
                 <div class="rs-divider-line"></div>
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
+
+
+def suntikkan_meta_dan_skrip() -> None:
+    """Menyuntikkan metadata SEO/Open Graph dan efek scramble judul section saat terlihat.
+
+    Catatan teknis:
+    - Tag `<meta>` disuntikkan ke `<head>` dokumen induk lewat JS (aktif di browser
+      yang menjalankan JavaScript). Crawler sosial media yang tidak menjalankan JS
+      tetap membaca HTML statis bawaan server Streamlit Community Cloud.
+    - Efek scramble menggunakan `IntersectionObserver` + `MutationObserver` aman
+      dan selalu menyelesaikan teks ke nilai asli `data-text` / teks semula.
+    """
+    title_js = META_APP["title"].replace('"', '\\"')
+    desc_js = META_APP["description"].replace('"', '\\"')
+    url_js = META_APP["url"].replace('"', '\\"')
+    img_js = META_APP["og_image"].replace('"', '\\"')
+
+    skrip_html = f"""
+    <script>
+    (function () {{
+        try {{
+            const doc = window.parent.document;
+            if (!doc || !doc.head) return;
+
+            // 1. Perbarui <title> dan tag <meta> SEO / Open Graph pada <head>
+            doc.title = "{title_js}";
+
+            function setMeta(attrName, attrVal, content) {{
+                let el = doc.head.querySelector('meta[' + attrName + '="' + attrVal + '"]');
+                if (!el) {{
+                    el = doc.createElement("meta");
+                    el.setAttribute(attrName, attrVal);
+                    doc.head.appendChild(el);
+                }}
+                el.setAttribute("content", content);
+            }}
+
+            setMeta("name", "description", "{desc_js}");
+            setMeta("property", "og:title", "{title_js}");
+            setMeta("property", "og:description", "{desc_js}");
+            setMeta("property", "og:image", "{img_js}");
+            setMeta("property", "og:url", "{url_js}");
+            setMeta("property", "og:type", "website");
+            setMeta("name", "twitter:card", "summary_large_image");
+            setMeta("name", "twitter:title", "{title_js}");
+            setMeta("name", "twitter:description", "{desc_js}");
+            setMeta("name", "twitter:image", "{img_js}");
+
+            // Hormati preferensi pengurangan gerak (reduced motion)
+            const prefersReduced =
+                window.parent.matchMedia &&
+                window.parent.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (prefersReduced) return;
+
+            // 2. Efek acak huruf (scramble) sebentar lalu susun ke teks asli saat terlihat
+            const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#*";
+
+            function jalankanScramble(el) {{
+                if (el.dataset.rsScrambleState === "running" || el.dataset.rsScrambleState === "done") return;
+                const teksAsli = (el.dataset.text || el.textContent || "").trim();
+                if (!teksAsli || teksAsli.length < 3) return;
+
+                el.dataset.rsScrambleState = "running";
+                const durasi = 650;
+                const mulai = performance.now();
+
+                function frame(sekarang) {{
+                    const progres = Math.min((sekarang - mulai) / durasi, 1);
+                    const batasSelesai = Math.floor(progres * teksAsli.length);
+                    let hasil = "";
+                    for (let i = 0; i < teksAsli.length; i++) {{
+                        const ch = teksAsli[i];
+                        if (i < batasSelesai || /[\\s·•.,:;!?()—\\-–/&]/.test(ch)) {{
+                            hasil += ch;
+                        }} else {{
+                            hasil += CHARS[Math.floor(Math.random() * CHARS.length)];
+                        }}
+                    }}
+                    el.textContent = hasil;
+                    if (progres < 1) {{
+                        window.parent.requestAnimationFrame(frame);
+                    }} else {{
+                        el.textContent = teksAsli;
+                        el.dataset.rsScrambleState = "done";
+                    }}
+                }}
+                window.parent.requestAnimationFrame(frame);
+            }}
+
+            // Hindari mendaftarkan observer ganda saat Streamlit me-rerun skrip
+            if (window.parent.__rsScrambleObserverInit) {{
+                if (typeof window.parent.__rsScanScramble === "function") {{
+                    window.parent.__rsScanScramble();
+                }}
+                return;
+            }}
+            window.parent.__rsScrambleObserverInit = true;
+
+            const io = new IntersectionObserver(
+                function (entries) {{
+                    entries.forEach(function (entry) {{
+                        if (entry.isIntersecting) {{
+                            jalankanScramble(entry.target);
+                            io.unobserve(entry.target);
+                        }}
+                    }});
+                }},
+                {{ threshold: 0.2 }}
+            );
+
+            function pindaiJudulSection() {{
+                const daftar = doc.querySelectorAll(
+                    ".rs-scramble, .rs-page-title, div[data-testid='stMarkdownContainer'] h3, div[data-testid='stMarkdownContainer'] h4"
+                );
+                daftar.forEach(function (el) {{
+                    if (el.dataset.rsScrambleObserved) return;
+                    el.dataset.rsScrambleObserved = "1";
+                    if (!el.dataset.text) {{
+                        el.dataset.text = (el.textContent || "").trim();
+                    }}
+                    io.observe(el);
+                }});
+            }}
+
+            window.parent.__rsScanScramble = pindaiJudulSection;
+            pindaiJudulSection();
+
+            let timer = null;
+            const mo = new MutationObserver(function () {{
+                if (timer) return;
+                timer = setTimeout(function () {{
+                    timer = null;
+                    pindaiJudulSection();
+                }}, 120);
+            }});
+            mo.observe(doc.body, {{ childList: true, subtree: true }});
+        }} catch (err) {{
+            // Jika iframe dibatasi browser, teks asli dan tampilan tetap berjalan normal
+        }}
+    }})();
+    </script>
+    """
+    # Gunakan st.iframe (pengganti st.components.v1.html di Streamlit 1.68+)
+    # agar bebas peringatan deprecation dan punya akses same-origin ke dokumen induk.
+    st.iframe(skrip_html, height=1, width=1, alt="rs-runtime-meta")
 
 
 def tampilkan_pemisah_dekoratif(simbol: str = "✦") -> None:
