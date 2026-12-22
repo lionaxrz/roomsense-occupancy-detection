@@ -39,7 +39,7 @@ ROOMSENSE adalah aplikasi web berbasis Streamlit untuk **klasifikasi biner** keh
 - **Model final terkunci:** `RandomForestClassifier(n_estimators=300, max_depth=5, min_samples_leaf=5, random_state=42)` disimpan ke `model/model_final.joblib` beserta daftar fitur, arti label, satuan, rentang latih, metrik, dan metadata versi pustaka.
 
 ## Lingkungan dan Versi Pustaka
-- **Python:** `3.13.7` (jangan menuliskan versi Python di dalam `requirements.txt`)
+- **Python:** `3.13.7`
 - `streamlit==1.68.0`
 - `scikit-learn==1.10.0`
 - `pandas==3.1.2`
