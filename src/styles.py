@@ -487,24 +487,13 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
             border-radius: 8px;
             overflow: visible !important;
         }}
-        /* Tampilkan toolbar tabel & grafik secara halus agar tombol Show/hide columns dan Show chart selalu terlihat */
+        /* Pertahankan perilaku bawaan toolbar (muncul hanya saat hover) dengan tema navy-emas */
         div[data-testid="stElementToolbar"] {{
-            opacity: 0.88 !important;
-            visibility: visible !important;
-            pointer-events: auto !important;
-            background: rgba(13, 24, 41, 0.90) !important;
+            background: rgba(13, 24, 41, 0.92) !important;
             border: 1px solid rgba(198, 167, 123, 0.38) !important;
             border-radius: 8px !important;
             padding: 2px 4px !important;
             backdrop-filter: blur(6px) !important;
-            top: 4px !important;
-            right: 6px !important;
-            z-index: 20 !important;
-            transition: opacity 0.2s ease, border-color 0.2s ease !important;
-        }}
-        div[data-testid="stElementToolbar"]:hover {{
-            opacity: 1 !important;
-            border-color: rgba(198, 167, 123, 0.78) !important;
         }}
         div[data-testid="stElementToolbar"] button {{
             color: #E5D9C5 !important;
