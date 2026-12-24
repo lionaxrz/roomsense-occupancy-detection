@@ -1,10 +1,4 @@
-"""Mesin data, validasi input, dan inferensi model ML untuk aplikasi ROOMSENSE.
-
-Modul ini memisahkan logika pemuatan model, pemuatan dataset UCI 357 asli,
-validasi nilai masukan sensor, perhitungan metrik evaluasi, dan penjelasan
-hasil prediksi agar setiap halaman tampilan tetap bersih dan mudah dirawat.
-"""
-
+"""Mesin data, validasi input, dan inferensi model ML untuk aplikasi Deteksi Kehadiran Penghuni Ruangan."""
 from __future__ import annotations
 
 import base64
