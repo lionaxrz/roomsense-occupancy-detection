@@ -1,4 +1,4 @@
-# ROOMSENSE — Aplikasi Deteksi Kehadiran Penghuni Ruangan Berdasarkan Sensor Lingkungan
+# Deteksi Kehadiran Penghuni Ruangan Berdasarkan Sensor Lingkungan
 
 Proyek Ujian Akhir Semester (UAS) Final Project Machine Learning (**Kelompok 7 — Kelas Nagoya**).
 
@@ -8,12 +8,12 @@ Proyek Ujian Akhir Semester (UAS) Final Project Machine Learning (**Kelompok 7 �
  3. Andi (250210009)
  4. Onesimus Zebua (250210099)
  5. Arya Satya Lie (250210072)
- 
+
 - **Tautan Aplikasi Online (Streamlit Cloud):** `[https://roomsense-nagoya7.streamlit.app/]`
 - **Tautan Repository GitHub:** `[https://github.com/lionaxrz/roomsense-occupancy-detection]`
 
 ## Deskripsi Proyek
-ROOMSENSE adalah aplikasi web berbasis Streamlit untuk **klasifikasi biner** kehadiran penghuni ruangan tanpa kamera menggunakan lima pembacaan sensor lingkungan.
+Aplikasi ini adalah aplikasi web berbasis Streamlit untuk **klasifikasi biner** kehadiran penghuni ruangan tanpa kamera menggunakan lima pembacaan sensor lingkungan.
 
 ### Alur Input → Proses → Output
 | Tahap | Penjelasan |
@@ -39,7 +39,7 @@ ROOMSENSE adalah aplikasi web berbasis Streamlit untuk **klasifikasi biner** keh
 - **Model final terkunci:** `RandomForestClassifier(n_estimators=300, max_depth=5, min_samples_leaf=5, random_state=42)` disimpan ke `model/model_final.joblib` beserta daftar fitur, arti label, satuan, rentang latih, metrik, dan metadata versi pustaka.
 
 ## Lingkungan dan Versi Pustaka
-- **Python:** `3.13.7`
+- **Python:** `3.13.7` (jangan menuliskan versi Python di dalam `requirements.txt`)
 - `streamlit==1.68.0`
 - `scikit-learn==1.10.0`
 - `pandas==3.1.2`

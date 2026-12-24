@@ -1,4 +1,4 @@
-"""Titik masuk utama aplikasi web ROOMSENSE (Deteksi Kehadiran Penghuni Ruangan).
+"""Titik masuk utama aplikasi web Deteksi Kehadiran Penghuni Ruangan Berdasarkan Sensor Lingkungan.
 
 Aplikasi Streamlit ini menggunakan model Random Forest teroptimasi dari dataset
 Occupancy Detection (UCI ID 357) untuk mendeteksi apakah sebuah ruangan sedang
@@ -21,7 +21,7 @@ from src.views.sensor_monitoring import tampilkan_pemantauan_sensor
 
 # Konfigurasi dasar halaman browser Streamlit
 st.set_page_config(
-    page_title="ROOMSENSE · Deteksi Kehadiran Penghuni Ruangan",
+    page_title="Deteksi Kehadiran Penghuni Ruangan Berdasarkan Sensor Lingkungan",
     page_icon="📡",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -56,10 +56,12 @@ def tampilkan_sidebar() -> str:
         st.markdown(
             """
             <div style="padding: 0.4rem 0 0.8rem 0; border-bottom: 1px solid rgba(198,167,123,0.25); margin-bottom: 1rem;">
-                <div class="rs-chapter-kicker" style="margin-bottom:0.15rem;">Navigasi Utama</div>
-                <div class="rs-display" style="font-size: 1.45rem; letter-spacing: 0.14em;">ROOMSENSE</div>
-                <div style="font-family:'Cormorant Garamond',serif; font-style:italic; color:#C6A77B; font-size:0.95rem;">
+                <div class="rs-chapter-kicker" style="margin-bottom:0.2rem;">Navigasi Utama</div>
+                <div class="rs-display" style="font-size: 1.05rem; letter-spacing: 0.06em; line-height: 1.3;">
                     Deteksi Kehadiran Penghuni Ruangan
+                </div>
+                <div style="font-family:'Cormorant Garamond',serif; font-style:italic; color:#C6A77B; font-size:0.95rem; margin-top: 0.15rem;">
+                    Berdasarkan Sensor Lingkungan
                 </div>
             </div>
             """,
