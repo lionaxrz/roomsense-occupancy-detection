@@ -59,6 +59,11 @@ def tampilkan_pemantauan_sensor() -> None:
 
     # Gunakan CSS Grid responsif 5 kartu agar sama tinggi dan wrap rapi di layar tablet/HP
     baris_terakhir = df.iloc[-1]
+    waktu_terakhir = baris_terakhir["date"].strftime("%d %b %Y %H:%M")
+    st.caption(
+        f"Angka besar pada kelima kartu merupakan **pembacaan baris terakhir** berkas **{nama_split}** "
+        f"(waktu pencatatan: **{waktu_terakhir}**)."
+    )
     potongan_kartu = []
     for fitur in FITUR_SENSOR:
         info = INFORMASI_SENSOR[fitur]
@@ -71,7 +76,7 @@ def tampilkan_pemantauan_sensor() -> None:
             f"""
             <div class="rs-folio-card" style="padding: 1rem;">
                 <div>
-                    <div class="rs-folio-label" style="font-size:0.66rem;">{fitur}</div>
+                    <div class="rs-folio-label" style="font-size:0.66rem;">{fitur} · Terakhir</div>
                     <div class="rs-folio-value rs-mono" style="font-size: 1.4rem;">
                         {nilai_terakhir} <span style="font-size:0.82rem; color:#C6A77B;">{info['unit']}</span>
                     </div>
