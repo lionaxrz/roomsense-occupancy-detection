@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import streamlit as st
 
-# Metadata SEO & Open Graph terpusat untuk aplikasi ROOMSENSE
+# Metadata SEO & Open Graph terpusat untuk aplikasi
 META_APP = {
-    "title": "ROOMSENSE · Deteksi Kehadiran Penghuni Ruangan",
+    "title": "Deteksi Kehadiran Penghuni Ruangan Berdasarkan Sensor Lingkungan",
     "description": (
         "Aplikasi web klasifikasi biner berbasis Machine Learning (Random Forest) untuk "
         "mendeteksi kehadiran penghuni ruangan dari 5 sensor lingkungan tanpa kamera, "
@@ -67,17 +67,31 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
                 linear-gradient(180deg, #0D1829 0%, #101D30 48%, #0E192A 100%);
             color: #E5D9C5;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            scroll-padding-top: 5rem;
+        }}
+        /* Tekstur film grain halus di seluruh halaman tanpa menghalangi klik */
+        .stApp::after {{
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.14;
+            mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='rsGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23rsGrain)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 200px 200px;
         }}
         .block-container {{
-            padding-top: 2.2rem !important;
-            padding-bottom: 2rem !important;
+            padding-top: 4.85rem !important;
+            padding-bottom: 2.2rem !important;
         }}
 
         /* Pengaturan header dan elemen bawaan Streamlit */
         header[data-testid="stHeader"] {{
-            background: rgba(16, 29, 48, 0.72) !important;
-            backdrop-filter: blur(8px);
-            border-bottom: 1px solid rgba(198, 167, 123, 0.14);
+            background: rgba(13, 24, 41, 0.90) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(198, 167, 123, 0.18);
         }}
         #MainMenu, footer {{ visibility: hidden; }}
 
@@ -471,7 +485,29 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
         div[data-testid="stDataFrame"] {{
             border: 1px solid rgba(198, 167, 123, 0.25);
             border-radius: 8px;
-            overflow: hidden;
+            overflow: visible !important;
+        }}
+        /* Tampilkan toolbar tabel & grafik secara halus agar tombol Show/hide columns dan Show chart selalu terlihat */
+        div[data-testid="stElementToolbar"] {{
+            opacity: 0.88 !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+            background: rgba(13, 24, 41, 0.90) !important;
+            border: 1px solid rgba(198, 167, 123, 0.38) !important;
+            border-radius: 8px !important;
+            padding: 2px 4px !important;
+            backdrop-filter: blur(6px) !important;
+            top: 4px !important;
+            right: 6px !important;
+            z-index: 20 !important;
+            transition: opacity 0.2s ease, border-color 0.2s ease !important;
+        }}
+        div[data-testid="stElementToolbar"]:hover {{
+            opacity: 1 !important;
+            border-color: rgba(198, 167, 123, 0.78) !important;
+        }}
+        div[data-testid="stElementToolbar"] button {{
+            color: #E5D9C5 !important;
         }}
 
         /* Animasi masuk halus */
@@ -483,7 +519,7 @@ def terapkan_css_global(sembunyikan_sidebar: bool = False) -> None:
             animation: rsFadeIn 0.55s ease-out both;
         }}
 
-        /* Animasi judul hero ROOMSENSE: muncul huruf demi huruf dari bawah (sekali saja) */
+        /* Animasi judul hero: muncul huruf demi huruf dari bawah (sekali saja) */
         .rs-hero-char-mask {{
             display: inline-block;
             overflow: hidden;
@@ -611,7 +647,7 @@ def render_html(markup: str) -> None:
     Parser Markdown menganggap baris yang diawali >= 4 spasi sebagai code block,
     sehingga indentasi dan baris kosong dihilangkan sebelum dikirim ke Streamlit.
     """
-    html_rapat = "".join(baris.strip() for baris in markup.splitlines() if baris.strip())
+    html_rapat = " ".join(baris.strip() for baris in markup.splitlines() if baris.strip())
     st.markdown(html_rapat, unsafe_allow_html=True)
 
 
