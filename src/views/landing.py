@@ -1,4 +1,4 @@
-"""Halaman awal (beranda) aplikasi ROOMSENSE untuk deteksi kehadiran penghuni ruangan."""
+"""Halaman awal (beranda) aplikasi Deteksi Kehadiran Penghuni Ruangan Berdasarkan Sensor Lingkungan."""
 
 from __future__ import annotations
 
@@ -23,11 +23,11 @@ def tampilkan_halaman_awal() -> None:
             """
             <div class="rs-animate" style="padding-top: 0.25rem;">
                 <div class="rs-chapter-kicker">Proyek Akhir Machine Learning · UCI Occupancy Detection (ID 357)</div>
-                <h1 class="rs-display" style="font-size: clamp(2.4rem, 4.4vw, 3.6rem); margin: 0.2rem 0 0.3rem 0; line-height: 1.04;">
-                    ROOMSENSE
-                </h1>
-                <p style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.38rem; color: #C6A77B; margin: 0 0 0.9rem 0;">
+                <h1 class="rs-display" style="font-size: clamp(1.75rem, 2.75vw, 2.45rem); margin: 0.25rem 0 0.45rem 0; line-height: 1.18; letter-spacing: 0.04em;">
                     Deteksi Kehadiran Penghuni Ruangan Berdasarkan Sensor Lingkungan
+                </h1>
+                <p style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.24rem; color: #C6A77B; margin: 0 0 0.9rem 0;">
+                    Sistem Klasifikasi Biner Non-Kamera Berbasis Random Forest
                 </p>
                 <div class="rs-divider" style="margin: 0.65rem 0 1rem 0;">
                     <div class="rs-divider-line"></div>
@@ -47,7 +47,7 @@ def tampilkan_halaman_awal() -> None:
         # Dua tombol utama ditempatkan langsung di atas lipatan layar (above the fold)
         tombol_jelajah, tombol_prediksi = st.columns([1.0, 1.0], gap="small")
         with tombol_jelajah:
-            if st.button("Jelajahi ROOMSENSE", type="primary", width="stretch"):
+            if st.button("Jelajahi Dashboard", type="primary", width="stretch"):
                 st.session_state["entered_dashboard"] = True
                 st.session_state["active_page"] = "Ringkasan"
                 st.session_state["nav_radio"] = "Ringkasan"
@@ -90,8 +90,8 @@ def tampilkan_halaman_awal() -> None:
                 """
                 <div class="rs-folio-card" style="text-align:center; padding: 2.2rem;">
                     <div class="rs-folio-label">Ilustrasi Aplikasi</div>
-                    <div class="rs-folio-value">ROOMSENSE</div>
-                    <div class="rs-folio-sub">Deteksi Kehadiran Penghuni Ruangan</div>
+                    <div class="rs-folio-value" style="font-size: 1.5rem; line-height: 1.25;">Deteksi Kehadiran Penghuni Ruangan</div>
+                    <div class="rs-folio-sub">Berdasarkan Sensor Lingkungan</div>
                 </div>
                 """
             )
