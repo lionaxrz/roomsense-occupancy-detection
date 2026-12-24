@@ -192,6 +192,9 @@ def tampilkan_ringkasan() -> None:
                 }
             )
         st.dataframe(pd.DataFrame(baris_banding), width="stretch", hide_index=True)
+        st.caption(
+            "Tip: Jika menyembunyikan kolom via Hide column, klik ikon **Show/hide columns** di pojok kanan atas tabel untuk menampilkannya kembali."
+        )
 
     with kolom_kanan:
         st.markdown("#### Ringkasan Model & Output Prediksi")

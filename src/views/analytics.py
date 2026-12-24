@@ -58,6 +58,9 @@ def tampilkan_analisis() -> None:
     with kolom_kanan:
         st.altair_chart(grafik_proporsi_prediksi(total_terisi, total_kosong), width="stretch")
 
+    st.caption(
+        "Tip grafik: Setelah menekan ikon **Show data** (tabel) di pojok kanan atas grafik, klik ikon **Show chart** di posisi yang sama untuk kembali ke tampilan diagram. Tip tabel: Gunakan ikon **Show/hide columns** di pojok kanan atas tabel untuk menampilkan kolom yang disembunyikan."
+    )
     st.dataframe(df_split, width="stretch", hide_index=True)
 
     tampilkan_pemisah_dekoratif("✦ ❖ ✦")

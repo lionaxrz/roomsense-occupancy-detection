@@ -126,6 +126,9 @@ def tampilkan_riwayat() -> None:
         f"{format_ribuan_id(len(df_riwayat))} catatan riwayat."
     )
     st.dataframe(data_tersaring, width="stretch", hide_index=True)
+    st.caption(
+        "Tip: Jika ada kolom yang tersembunyi (Hide column), klik ikon **Show/hide columns** di pojok kanan atas tabel untuk menampilkannya kembali."
+    )
 
     st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
 
@@ -136,7 +139,7 @@ def tampilkan_riwayat() -> None:
         st.download_button(
             "Unduh Riwayat (CSV)",
             data=csv_bytes,
-            file_name="roomsense_riwayat_prediksi.csv",
+            file_name="deteksi_kehadiran_riwayat_prediksi.csv",
             mime="text/csv",
             width="stretch",
         )

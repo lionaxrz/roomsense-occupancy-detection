@@ -130,6 +130,9 @@ def tampilkan_tentang_dataset() -> None:
         ]
     )
     st.dataframe(kamus_data, width="stretch", hide_index=True)
+    st.caption(
+        "Tip: Jika ada kolom tersembunyi (Hide column), klik ikon **Show/hide columns** di pojok kanan atas tabel untuk menampilkannya kembali."
+    )
 
     st.markdown("#### Ringkasan Berkas Data Terpasang")
     st.dataframe(ringkasan["split_table"], width="stretch", hide_index=True)
