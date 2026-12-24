@@ -59,7 +59,7 @@ def tampilkan_analisis() -> None:
         st.altair_chart(grafik_proporsi_prediksi(total_terisi, total_kosong), width="stretch")
 
     st.caption(
-        "Tip grafik: Setelah menekan ikon **Show data** (tabel) di pojok kanan atas grafik, klik ikon **Show chart** di posisi yang sama untuk kembali ke tampilan diagram. Tip tabel: Gunakan ikon **Show/hide columns** di pojok kanan atas tabel untuk menampilkan kolom yang disembunyikan."
+        "Tip grafik: Setelah menekan ikon **Show data** (tabel), arahkan kursor ke pojok kanan atas tabel lalu klik ikon **Show chart** di posisi yang sama untuk kembali ke tampilan diagram. Tip tabel: Arahkan kursor ke pojok kanan atas tabel untuk ikon **Show/hide columns**."
     )
     st.dataframe(df_split, width="stretch", hide_index=True)
 

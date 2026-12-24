@@ -143,6 +143,7 @@ def tampilkan_ringkasan() -> None:
         """,
         unsafe_allow_html=True,
     )
+    st.caption(f"Sumber angka pada kelima kartu: **{sumber_sekarang}**.")
 
     median_terisi = ringkasan["class_medians"][1]
     median_kosong = ringkasan["class_medians"][0]
@@ -193,7 +194,7 @@ def tampilkan_ringkasan() -> None:
             )
         st.dataframe(pd.DataFrame(baris_banding), width="stretch", hide_index=True)
         st.caption(
-            "Tip: Jika menyembunyikan kolom via Hide column, klik ikon **Show/hide columns** di pojok kanan atas tabel untuk menampilkannya kembali."
+            "Tip: Jika menyembunyikan kolom via Hide column, arahkan kursor ke pojok kanan atas tabel lalu klik ikon **Show/hide columns** untuk menampilkannya kembali."
         )
 
     with kolom_kanan:

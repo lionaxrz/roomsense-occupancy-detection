@@ -127,7 +127,7 @@ def tampilkan_riwayat() -> None:
     )
     st.dataframe(data_tersaring, width="stretch", hide_index=True)
     st.caption(
-        "Tip: Jika ada kolom yang tersembunyi (Hide column), klik ikon **Show/hide columns** di pojok kanan atas tabel untuk menampilkannya kembali."
+        "Tip: Jika ada kolom yang tersembunyi (Hide column), arahkan kursor ke pojok kanan atas tabel lalu klik ikon **Show/hide columns** untuk menampilkannya kembali."
     )
 
     st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
